@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, useMemo } from "react";
 import { useSelector } from "react-redux";
 import { useParams } from "react-router";
 import type { Log } from "entities/AppsmithConsole";
@@ -33,35 +33,41 @@ import type { WidgetEntity } from "ee/entities/DataTree/types";
 // TODO: Fix this the next time the file is edited
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const useFilteredLogs = (query: string, filter?: any) => {
-  let logs = useSelector((state: DefaultRootState) => state.ui.debugger.logs);
+  const logs = useSelector((state: DefaultRootState) => state.ui.debugger.logs);
 
-  if (filter) {
-    logs = logs.filter(
-      (log) => log.severity === filter || log.category === filter,
-    );
-  }
+  return useMemo(() => {
+    let filteredLogs = logs;
 
-  if (query) {
-    logs = logs.filter((log) => {
-      if (
-        !!log.source?.name &&
-        log.source?.name.toUpperCase().indexOf(query.toUpperCase()) !== -1
-      )
-        return true;
+    if (filter) {
+      filteredLogs = filteredLogs.filter(
+        (log) => log.severity === filter || log.category === filter,
+      );
+    }
 
-      if (log.text.toUpperCase().indexOf(query.toUpperCase()) !== -1)
-        return true;
+    if (query) {
+      const upperQuery = query.toUpperCase();
 
-      if (
-        !!log.state &&
-        JSON.stringify(log.state).toUpperCase().indexOf(query.toUpperCase()) !==
-          -1
-      )
-        return true;
-    });
-  }
+      filteredLogs = filteredLogs.filter((log) => {
+        if (
+          !!log.source?.name &&
+          log.source?.name.toUpperCase().indexOf(upperQuery) !== -1
+        )
+          return true;
 
-  return logs;
+        if (log.text.toUpperCase().indexOf(upperQuery) !== -1) return true;
+
+        if (
+          !!log.state &&
+          JSON.stringify(log.state).toUpperCase().indexOf(upperQuery) !== -1
+        )
+          return true;
+
+        return false;
+      });
+    }
+
+    return filteredLogs;
+  }, [logs, filter, query]);
 };
 
 export const usePagination = (data: Log[], itemsPerPage = 50) => {
