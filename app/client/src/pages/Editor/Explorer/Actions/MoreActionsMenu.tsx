@@ -1,8 +1,6 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 
-import type { DefaultRootState } from "react-redux";
-
 import {
   moveActionRequest,
   copyActionRequest,
@@ -28,6 +26,8 @@ import {
 } from "@appsmith/ads";
 import { useToggle } from "@mantine/hooks";
 import { convertToPageIdSelector } from "selectors/pageListSelectors";
+import { getPageList } from "selectors/editorSelectors";
+import { useMemo } from "react";
 
 interface EntityContextMenuProps {
   id: string;
@@ -92,14 +92,16 @@ export function MoreActionsMenu(props: EntityContextMenuProps) {
     [dispatch],
   );
 
-  const menuPages = useSelector((state: DefaultRootState) => {
-    return state.entities.pageList.pages.map((page) => ({
+  const pages = useSelector(getPageList);
+
+  const menuPages = useMemo(() => {
+    return pages.map((page) => ({
       label: page.pageName,
       id: page.pageId,
       baseId: page.basePageId,
       value: page.pageName,
     }));
-  });
+  }, [pages]);
 
   return isChangePermitted || isDeletePermitted ? (
     <Menu
