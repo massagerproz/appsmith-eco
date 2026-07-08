@@ -1,3 +1,6 @@
 ## 2024-06-30 - [Memoizing useFilteredLogs]
 **Learning:** `useFilteredLogs` hook previously ran expensive string manipulation (`JSON.stringify()`, `toUpperCase()`) over the entire logs array during every render, which became a severe bottleneck because log arrays can be large and the UI filters trigger frequent re-renders. Additionally, pulling constants out of the `.filter` loop (like `query.toUpperCase()`) avoids string allocations on every iteration.
 **Action:** Use `useMemo` for any complex list filtering logic to ensure operations run only when their dependencies change. Extract invariant values out of internal loops.
+## 2024-07-08 - Avoid Iterating Over All Widgets To Find Container Children
+**Learning:** In highly nested components with thousands of widgets, iterating `Object.keys(widgets)` to find the children of a specific container is an O(N) operation per container, leading to O(C*N) where C is the number of containers. This causes significant performance bottlenecks during layout and selector computation.
+**Action:** Instead of iterating over all widgets, always use the `containerWidget.children` array directly to map the subset of child widgets. This changes the operation from O(N) to O(K) where K is the number of children (and K is much less than N).

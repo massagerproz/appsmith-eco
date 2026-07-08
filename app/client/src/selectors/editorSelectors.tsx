@@ -695,18 +695,15 @@ const generateOccupiedSpacesMap = (
     containerWidgets.forEach((containerWidget: FlattenedWidgetProps) => {
       const containerWidgetId = containerWidget.widgetId;
       // Get child widgets for the container
-      const childWidgets = Object.keys(widgets).filter(
-        (widgetId) =>
-          containerWidget.children &&
-          containerWidget.children.indexOf(widgetId) > -1 &&
-          !widgets[widgetId].detachFromLayout,
-      );
+      const childWidgets = containerWidget.children
+        .map((widgetId) => widgets[widgetId])
+        .filter((widget) => widget && !widget.detachFromLayout);
 
       // Get the occupied spaces in this container
       // Assign it to the containerWidgetId key in occupiedSpaces
       occupiedSpaces[containerWidgetId] = getWidgetSpacesForContainer(
         containerWidgetId,
-        childWidgets.map((widgetId) => widgets[widgetId]),
+        childWidgets,
         dimensionMap,
       );
     });
@@ -735,20 +732,16 @@ export const getOccupiedSpaces = createSelector(
       containerWidgets.forEach((containerWidget: FlattenedWidgetProps) => {
         const containerWidgetId = containerWidget.widgetId;
         // Get child widgets for the container
-        // TODO: PERF_FIX (abhinav): This is iterating over all widgets for every widget which has children
-        // We can optimise this by iterating through the children for each widget which has children
-        const childWidgets = Object.keys(widgets).filter(
-          (widgetId) =>
-            containerWidget.children &&
-            containerWidget.children.indexOf(widgetId) > -1 &&
-            !widgets[widgetId].detachFromLayout,
-        );
+        // PERF_FIX: Iterating through the children for each widget which has children
+        const childWidgets = containerWidget.children
+          .map((widgetId) => widgets[widgetId])
+          .filter((widget) => widget && !widget.detachFromLayout);
 
         // Get the occupied spaces in this container
         // Assign it to the containerWidgetId key in occupiedSpaces
         occupiedSpaces[containerWidgetId] = getOccupiedSpacesForContainer(
           containerWidgetId,
-          childWidgets.map((widgetId) => widgets[widgetId]),
+          childWidgets,
         );
       });
     }
@@ -873,16 +866,13 @@ const generateOccupiedSpacesForContainer = (
   if (!containerWidget || !containerWidget.children) return undefined;
 
   // Get child widgets for the container
-  const childWidgets = Object.keys(widgets).filter(
-    (widgetId) =>
-      containerWidget.children &&
-      containerWidget.children.indexOf(widgetId) > -1 &&
-      !widgets[widgetId].detachFromLayout,
-  );
+  const childWidgets = containerWidget.children
+    .map((widgetId) => widgets[widgetId])
+    .filter((widget) => widget && !widget.detachFromLayout);
 
   const occupiedSpaces = getOccupiedSpacesForContainer(
     containerId,
-    childWidgets.map((widgetId) => widgets[widgetId]),
+    childWidgets,
   );
 
   return occupiedSpaces;
@@ -918,16 +908,13 @@ const generateWidgetSpacesForContainer = (
   if (!containerWidget || !containerWidget.children) return undefined;
 
   // Get child widgets for the container
-  const childWidgets = Object.keys(widgets).filter(
-    (widgetId) =>
-      containerWidget.children &&
-      containerWidget.children.indexOf(widgetId) > -1 &&
-      !widgets[widgetId].detachFromLayout,
-  );
+  const childWidgets = containerWidget.children
+    .map((widgetId) => widgets[widgetId])
+    .filter((widget) => widget && !widget.detachFromLayout);
 
   const occupiedSpaces = getWidgetSpacesForContainer(
     containerId,
-    childWidgets.map((widgetId) => widgets[widgetId]),
+    childWidgets,
     dimensionMap,
   );
 
