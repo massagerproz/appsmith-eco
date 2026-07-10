@@ -695,12 +695,12 @@ const generateOccupiedSpacesMap = (
     containerWidgets.forEach((containerWidget: FlattenedWidgetProps) => {
       const containerWidgetId = containerWidget.widgetId;
       // Get child widgets for the container
-      const childWidgets = Object.keys(widgets).filter(
-        (widgetId) =>
-          containerWidget.children &&
-          containerWidget.children.indexOf(widgetId) > -1 &&
-          !widgets[widgetId].detachFromLayout,
-      );
+      const childWidgets = containerWidget.children
+        ? containerWidget.children.filter(
+            (widgetId) =>
+              widgets[widgetId] && !widgets[widgetId].detachFromLayout,
+          )
+        : [];
 
       // Get the occupied spaces in this container
       // Assign it to the containerWidgetId key in occupiedSpaces
@@ -735,14 +735,12 @@ export const getOccupiedSpaces = createSelector(
       containerWidgets.forEach((containerWidget: FlattenedWidgetProps) => {
         const containerWidgetId = containerWidget.widgetId;
         // Get child widgets for the container
-        // TODO: PERF_FIX (abhinav): This is iterating over all widgets for every widget which has children
-        // We can optimise this by iterating through the children for each widget which has children
-        const childWidgets = Object.keys(widgets).filter(
-          (widgetId) =>
-            containerWidget.children &&
-            containerWidget.children.indexOf(widgetId) > -1 &&
-            !widgets[widgetId].detachFromLayout,
-        );
+        const childWidgets = containerWidget.children
+          ? containerWidget.children.filter(
+              (widgetId) =>
+                widgets[widgetId] && !widgets[widgetId].detachFromLayout,
+            )
+          : [];
 
         // Get the occupied spaces in this container
         // Assign it to the containerWidgetId key in occupiedSpaces
@@ -873,11 +871,8 @@ const generateOccupiedSpacesForContainer = (
   if (!containerWidget || !containerWidget.children) return undefined;
 
   // Get child widgets for the container
-  const childWidgets = Object.keys(widgets).filter(
-    (widgetId) =>
-      containerWidget.children &&
-      containerWidget.children.indexOf(widgetId) > -1 &&
-      !widgets[widgetId].detachFromLayout,
+  const childWidgets = containerWidget.children.filter(
+    (widgetId) => widgets[widgetId] && !widgets[widgetId].detachFromLayout,
   );
 
   const occupiedSpaces = getOccupiedSpacesForContainer(
@@ -918,11 +913,8 @@ const generateWidgetSpacesForContainer = (
   if (!containerWidget || !containerWidget.children) return undefined;
 
   // Get child widgets for the container
-  const childWidgets = Object.keys(widgets).filter(
-    (widgetId) =>
-      containerWidget.children &&
-      containerWidget.children.indexOf(widgetId) > -1 &&
-      !widgets[widgetId].detachFromLayout,
+  const childWidgets = containerWidget.children.filter(
+    (widgetId) => widgets[widgetId] && !widgets[widgetId].detachFromLayout,
   );
 
   const occupiedSpaces = getWidgetSpacesForContainer(
