@@ -170,7 +170,9 @@ describe("<Settings />", () => {
     jest
       .spyOn(Router, "useParams")
       .mockReturnValue({ workspaceId: mockWorkspaceData.id });
-    useSelectorMock.mockReturnValue([mockWorkspaceData]);
+    // ⚡ Bolt: Return the workspace object directly, as the updated
+    // useSelector now returns a single object rather than an array.
+    useSelectorMock.mockReturnValue(mockWorkspaceData);
     useDispatchMock.mockClear();
   });
   it("is rendered", () => {
