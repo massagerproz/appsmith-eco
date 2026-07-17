@@ -1,3 +1,7 @@
 ## 2024-06-30 - [Memoizing useFilteredLogs]
 **Learning:** `useFilteredLogs` hook previously ran expensive string manipulation (`JSON.stringify()`, `toUpperCase()`) over the entire logs array during every render, which became a severe bottleneck because log arrays can be large and the UI filters trigger frequent re-renders. Additionally, pulling constants out of the `.filter` loop (like `query.toUpperCase()`) avoids string allocations on every iteration.
 **Action:** Use `useMemo` for any complex list filtering logic to ensure operations run only when their dependencies change. Extract invariant values out of internal loops.
+
+## 2026-07-17 - [Parameterized Selectors for Lists]
+**Learning:** Extracting an entire list via `useSelector` (e.g., `useSelector(getFetchedWorkspaces)`) and then filtering it inline within a component causes the component to unnecessarily re-render whenever *any* unrelated item in the list changes. This defeats Redux's memoization checks because the selector returns a new reference to the list whenever it updates, even if the specific item the component cares about remains unchanged.
+**Action:** Use parameterized selectors (e.g., `getWorkspaceFromId(state, workspaceId)`) so the component only extracts the exact item it needs. This ensures it only re-renders when the specific item is updated, avoiding costly wide-scale re-renders. Check test files when updating mock returns from arrays to objects.
