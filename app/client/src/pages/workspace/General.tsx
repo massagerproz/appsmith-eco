@@ -9,9 +9,11 @@ import type { SaveWorkspaceRequest } from "ee/api/WorkspaceApi";
 import { debounce } from "lodash";
 import { Input } from "@appsmith/ads";
 import { useSelector, useDispatch } from "react-redux";
+import type { DefaultRootState } from "react-redux";
 import {
   getCurrentError,
   getFetchedWorkspaces,
+  getWorkspaceFromId,
 } from "ee/selectors/workspaceSelectors";
 import { useParams } from "react-router-dom";
 import styled from "styled-components";
@@ -112,9 +114,9 @@ export const Row = styled.div`
 export function GeneralSettings() {
   const { workspaceId } = useParams<{ workspaceId: string }>();
   const dispatch = useDispatch();
-  const currentWorkspace = useSelector(getFetchedWorkspaces).filter(
-    (el) => el.id === workspaceId,
-  )[0];
+  const currentWorkspace = useSelector((state: DefaultRootState) =>
+    getWorkspaceFromId(state, workspaceId as string),
+  );
 
   function saveChanges(settings: SaveWorkspaceRequest) {
     dispatch(saveWorkspace(settings));
@@ -160,7 +162,7 @@ export function GeneralSettings() {
         );
 
         if (uploadPercentage === 100) {
-          onUpload(currentWorkspace.logoUrl || "");
+          onUpload(currentWorkspace?.logoUrl || "");
         }
 
         setProgress(uploadPercentage);
