@@ -11,8 +11,9 @@ import { Input } from "@appsmith/ads";
 import { useSelector, useDispatch } from "react-redux";
 import {
   getCurrentError,
-  getFetchedWorkspaces,
+  getWorkspaceFromId,
 } from "ee/selectors/workspaceSelectors";
+import type { AppState } from "ee/reducers";
 import { useParams } from "react-router-dom";
 import styled from "styled-components";
 import type { SetProgress, UploadCallback } from "@appsmith/ads-old";
@@ -112,9 +113,10 @@ export const Row = styled.div`
 export function GeneralSettings() {
   const { workspaceId } = useParams<{ workspaceId: string }>();
   const dispatch = useDispatch();
-  const currentWorkspace = useSelector(getFetchedWorkspaces).filter(
-    (el) => el.id === workspaceId,
-  )[0];
+  // Performance optimization: Using parameterized selector to avoid re-renders when other workspaces change
+  const currentWorkspace = useSelector((state: AppState) =>
+    getWorkspaceFromId(state, workspaceId),
+  );
 
   function saveChanges(settings: SaveWorkspaceRequest) {
     dispatch(saveWorkspace(settings));
