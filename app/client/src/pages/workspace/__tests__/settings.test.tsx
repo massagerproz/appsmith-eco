@@ -170,7 +170,22 @@ describe("<Settings />", () => {
     jest
       .spyOn(Router, "useParams")
       .mockReturnValue({ workspaceId: mockWorkspaceData.id });
-    useSelectorMock.mockReturnValue([mockWorkspaceData]);
+    useSelectorMock.mockImplementation((selector) => {
+      // The selector might be getFetchedWorkspaces or the inline selector.
+      // We need to return an array for getFetchedWorkspaces, and an object for the inline one.
+      // Usually, inline functions will just be mocked if we do string matching or check their return context.
+      // Let's just return mockWorkspaceData if it's the inline one returning a single workspace.
+      if (typeof selector === "function") {
+        if (
+          selector.name === "getWorkspaceFromId" ||
+          selector.toString().includes("getWorkspaceFromId")
+        ) {
+          return mockWorkspaceData;
+        }
+      }
+
+      return [mockWorkspaceData];
+    });
     useDispatchMock.mockClear();
   });
   it("is rendered", () => {
