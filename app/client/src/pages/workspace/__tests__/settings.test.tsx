@@ -170,7 +170,7 @@ describe("<Settings />", () => {
     jest
       .spyOn(Router, "useParams")
       .mockReturnValue({ workspaceId: mockWorkspaceData.id });
-    useSelectorMock.mockReturnValue([mockWorkspaceData]);
+    useSelectorMock.mockReturnValue(mockWorkspaceData);
     useDispatchMock.mockClear();
   });
   it("is rendered", () => {
