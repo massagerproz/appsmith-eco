@@ -1,3 +1,3 @@
-## 2024-06-30 - [Memoizing useFilteredLogs]
-**Learning:** `useFilteredLogs` hook previously ran expensive string manipulation (`JSON.stringify()`, `toUpperCase()`) over the entire logs array during every render, which became a severe bottleneck because log arrays can be large and the UI filters trigger frequent re-renders. Additionally, pulling constants out of the `.filter` loop (like `query.toUpperCase()`) avoids string allocations on every iteration.
-**Action:** Use `useMemo` for any complex list filtering logic to ensure operations run only when their dependencies change. Extract invariant values out of internal loops.
+## 2024-05-18 - [Optimizing array filters in useSelector]
+**Learning:** Filtering arrays returned from selectors inline inside `useSelector` (e.g. `useSelector(getList).filter(...)`) returns a new array reference every time the state changes, causing unnecessary re-renders. We should use parameterized selectors like `getWorkspaceFromId` to avoid this.
+**Action:** Identify array `.filter` usage on `useSelector` returns and replace them with parameterized selectors when looking up single items. Remember to mock tests properly and add optional chaining if the parameterized selector can return undefined.
