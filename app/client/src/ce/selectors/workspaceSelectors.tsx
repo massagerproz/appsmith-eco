@@ -28,13 +28,9 @@ export const getWorkspaceFromId = (
   state: DefaultRootState,
   workspaceId: string,
 ) => {
-  const filteredWorkspaces = state.ui.workspaces.list.filter(
-    (el) => el.id === workspaceId,
-  );
-
-  return !!filteredWorkspaces && filteredWorkspaces.length > 0
-    ? filteredWorkspaces[0]
-    : undefined;
+  // Bolt: Using .find is more efficient than .filter()[0] as it returns on first match.
+  // We also add safe fallback for state.ui.workspaces.list in case it's missing.
+  return (state.ui.workspaces.list || []).find((el) => el.id === workspaceId);
 };
 
 export const getAllRoles = (state: DefaultRootState) =>

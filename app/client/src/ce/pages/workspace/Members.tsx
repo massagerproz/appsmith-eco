@@ -1,9 +1,10 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
+import type { AppState } from "ee/reducers";
 import {
   getAllRoles,
   getWorkspaceLoadingStates,
-  getFetchedWorkspaces,
+  getWorkspaceFromId,
 } from "ee/selectors/workspaceSelectors";
 import type { RouteComponentProps } from "react-router";
 import { useHistory } from "react-router";
@@ -252,8 +253,9 @@ export default function MemberSettings(props: PageProps) {
   const allRoles = useSelector(getAllRoles);
   const allUsers = useSelector(getAllUsersOfWorkspace);
   const currentUser = useSelector(getCurrentUser);
-  const currentWorkspace = useSelector(getFetchedWorkspaces).find(
-    (el) => el.id === workspaceId,
+  // Bolt: Using parameterized selector to prevent unnecessary re-renders when other workspaces change
+  const currentWorkspace = useSelector((state: AppState) =>
+    getWorkspaceFromId(state, workspaceId),
   );
 
   const isMemberofTheWorkspace = isPermitted(
