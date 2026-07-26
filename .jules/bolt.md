@@ -1,3 +1,3 @@
-## 2024-06-30 - [Memoizing useFilteredLogs]
-**Learning:** `useFilteredLogs` hook previously ran expensive string manipulation (`JSON.stringify()`, `toUpperCase()`) over the entire logs array during every render, which became a severe bottleneck because log arrays can be large and the UI filters trigger frequent re-renders. Additionally, pulling constants out of the `.filter` loop (like `query.toUpperCase()`) avoids string allocations on every iteration.
-**Action:** Use `useMemo` for any complex list filtering logic to ensure operations run only when their dependencies change. Extract invariant values out of internal loops.
+## 2025-02-27 - [Redux Selector Parameterization]
+**Learning:** Found instances where lists were extracted from Redux using `useSelector(getFetchedWorkspaces)` and then inline filtered (`.filter(...)[0]` or `.find(...)`) inside components. This triggers re-renders on ANY workspace change instead of just the one the component cares about.
+**Action:** Replaced these with parameterized selectors `useSelector((state: AppState) => getWorkspaceFromId(state, workspaceId || ""))`. Will look out for inline filtering on `useSelector` returns.
