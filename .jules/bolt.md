@@ -1,3 +1,7 @@
 ## 2024-06-30 - [Memoizing useFilteredLogs]
 **Learning:** `useFilteredLogs` hook previously ran expensive string manipulation (`JSON.stringify()`, `toUpperCase()`) over the entire logs array during every render, which became a severe bottleneck because log arrays can be large and the UI filters trigger frequent re-renders. Additionally, pulling constants out of the `.filter` loop (like `query.toUpperCase()`) avoids string allocations on every iteration.
 **Action:** Use `useMemo` for any complex list filtering logic to ensure operations run only when their dependencies change. Extract invariant values out of internal loops.
+
+## 2024-07-01 - [Optimizing Redux useSelector pattern]
+**Learning:** Selecting an entire list via `useSelector` and then filtering inline (e.g., `useSelector(getList).filter(item => item.id === id)`) is a performance anti-pattern. It causes the component to re-render whenever *any* item in the list is added, removed, or modified, not just the single item the component cares about. In `settings.tsx`, `General.tsx`, and `Members.tsx`, this meant the workspace settings pages were subscribing to changes in *all* workspaces.
+**Action:** Always use parameterized selectors (e.g., `useSelector(state => getWorkspaceFromId(state, id))`) so the component only re-renders when its specific relevant data changes. Note: when doing this, assigning the selector to a named function helps with mocking in tests.

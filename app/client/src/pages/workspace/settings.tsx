@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from "react";
 import { useLocation, useParams } from "react-router-dom";
-import { getFetchedWorkspaces } from "ee/selectors/workspaceSelectors";
+import { getWorkspaceFromId } from "ee/selectors/workspaceSelectors";
 import { useSelector, useDispatch } from "react-redux";
+import type { AppState } from "ee/reducers";
 import styled from "styled-components";
 import { useMediaQuery } from "react-responsive";
 import { BackButton, StickyHeader } from "components/utils/helperComponents";
@@ -62,9 +63,9 @@ enum TABS {
 
 export default function Settings() {
   const { workspaceId } = useParams<{ workspaceId: string }>();
-  const currentWorkspace = useSelector(getFetchedWorkspaces).filter(
-    (el) => el.id === workspaceId,
-  )[0];
+  const currentWorkspaceSelector = (state: AppState) =>
+    getWorkspaceFromId(state, workspaceId as string);
+  const currentWorkspace = useSelector(currentWorkspaceSelector);
   const location = useLocation();
   const dispatch = useDispatch();
 

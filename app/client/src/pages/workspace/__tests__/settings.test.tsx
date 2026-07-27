@@ -170,7 +170,14 @@ describe("<Settings />", () => {
     jest
       .spyOn(Router, "useParams")
       .mockReturnValue({ workspaceId: mockWorkspaceData.id });
-    useSelectorMock.mockReturnValue([mockWorkspaceData]);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    useSelectorMock.mockImplementation((selector: any) => {
+      if (selector.name === "currentWorkspaceSelector") {
+        return mockWorkspaceData;
+      }
+
+      return [mockWorkspaceData];
+    });
     useDispatchMock.mockClear();
   });
   it("is rendered", () => {
